@@ -4,11 +4,30 @@
   Go module checksums are verified against sum.golang.org (GOFLAGS=-mod=readonly, GONOSUMDB unset).
 #>
 param(
-    [string[]]$Only = @()   # e.g. -Only xray
+    [string[]]$Only = @(),  # e.g. -Only xray
+    [switch]$Check          # only list stable releases newer than the pinned tags
 )
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $lock = Join-Path $root 'versions.lock'
+
+if ($Check) {
+    foreach ($line in Get-Content $lock) {
+        if ($line -match '^\s*(#|$)') { continue }
+        $name, $repo, $tag, $null = $line.Split('|')
+        $stable = git ls-remote --tags --refs $repo | ForEach-Object { ($_ -split '/')[-1] } |
+            Where-Object { $_ -match '^v\d+\.\d+\.\d+$' } | Sort-Object { [version]$_.TrimStart('v') }
+        if ($LASTEXITCODE) { throw "git ls-remote failed for $name" }
+        $newer = @($stable | Where-Object { [version]$_.TrimStart('v') -gt [version]$tag.TrimStart('v') })
+        if ($newer.Count) {
+            Write-Host ("{0,-9} {1} -> {2}  (newer: {3})" -f $name, $tag, $newer[-1], ($newer -join ', '))
+            Write-Host ("          release notes: {0}/releases" -f ($repo -replace '\.git$', ''))
+        } else {
+            Write-Host ("{0,-9} {1} is the latest stable release" -f $name, $tag)
+        }
+    }
+    return
+}
 $srcDir = Join-Path $root 'src'
 $binDir = Join-Path $root 'bin'
 New-Item -ItemType Directory -Force $srcDir, $binDir | Out-Null
@@ -65,4 +84,5 @@ for ($i = 0; $i -lt $lines.Count; $i++) {
     Write-Host ("{0,-9} {1} -> {2} sha256={3}" -f $name, $tag, $out, $hash)
 }
 
-if ($updated) { Set-Content -Path $lock -Value $lines -Encoding utf8NoBOM }
+# LF endings, as in the repository
+if ($updated) { [IO.File]::WriteAllText($lock, ($lines -join "`n") + "`n") }

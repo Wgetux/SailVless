@@ -44,6 +44,11 @@ Proxy client (VLESS/VMess/Trojan/SS/Hysteria2/TUIC/AmneziaWG, XHTTP) for Sailfis
 - `.\build.ps1 -Rpm [-Target <sfdk target>]` — build RPM via sfdk to `out\rpm`.
 - `.\deploy.ps1` — dev deploy of `out\bin` to `~/.local/lib/sailvless` + user unit, restart `sailvlessd`.
 - `.\deploy.ps1 -Rpm` — install newest RPM via `pkcon install-local`.
+- `.\cores\build-cores.ps1 -Check` — list stable core releases newer than the pinned tags.
+- Updating cores: read the release notes → put the new tag into `cores\versions.lock` with an empty commit field →
+  `.\build.ps1 -Cores -Test` → validate dumped configs with the new cores (see above) → update `THIRD-PARTY.md`, bump the
+  version, build and install the RPM, test proxy and TUN; look for `Warning`/`deprecated` in `sailvlessd ctl logs`.
+  If `sfdk` hangs, the build engine is down: `sfdk engine start`.
 
 ## Rules
 - Cores: only official repos at pinned tags, `go mod verify`; never download random binaries.
