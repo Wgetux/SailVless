@@ -3,7 +3,7 @@ TARGET = sailvless
 CONFIG += sailfishapp sailfishapp_i18n
 QT += dbus
 
-isEmpty(VERSION): VERSION = 1.3.3
+isEmpty(VERSION): VERSION = 1.3.4
 DEFINES += APP_VERSION=\\\"$$VERSION\\\"
 
 SOURCES += \

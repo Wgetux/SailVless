@@ -4,7 +4,7 @@ import "testing"
 
 func TestEffectiveOrder(t *testing.T) {
 	c := Default()
-	c.Mode, c.BlockAds = Bypass, true
+	c.Mode, c.BlockAds, c.Country = Bypass, true, "ru"
 	c.Rules = []Rule{{Kind: "suffix", Value: " Example.ORG ", Action: "proxy"}}
 	rules, final := c.Effective()
 	if final != "proxy" {
