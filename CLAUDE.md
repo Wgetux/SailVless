@@ -38,15 +38,20 @@ Proxy client (VLESS/VMess/Trojan/SS/Hysteria2/TUIC/AmneziaWG, XHTTP) for Sailfis
 - `systemd/`, `dbus/` — unit and policy files.
 
 ## Commands (PowerShell, repo root)
-- `.\build.ps1` — cross-compile Go binaries (linux/arm64, CGO off) to `out\bin`.
+- `.\build.ps1` — cross-compile Go binaries (linux/arm64, CGO off) to `out\bin\arm64`.
+- `.\build.ps1 -Arch armv7` — 32-bit build (linux/arm GOARM=7) to `out\bin\armv7`; pass `-Arch armv7` to every
+  build/deploy step (cores, -Rpm, deploy) so both architectures can coexist.
+- `.\build.ps1 -Arch all -Rpm` — build BOTH arm64 and armv7 (cores if `-Cores`, RPMs with `-Rpm`) sequentially.
+  Deploy still needs a single `-Arch`.
 - `.\build.ps1 -Cores` — also build xray + sing-box from pinned sources (first time records commit hashes in `versions.lock`; commit that change).
 - `.\build.ps1 -Test` — run `go test ./...` first.
-- `.\build.ps1 -Rpm [-Target <sfdk target>]` — build RPM via sfdk to `out\rpm`.
-- `.\deploy.ps1` — dev deploy of `out\bin` to `~/.local/lib/sailvless` + user unit, restart `sailvlessd`.
-- `.\deploy.ps1 -Rpm` — install newest RPM via `pkcon install-local`.
+- `.\build.ps1 -Rpm [-Target <sfdk target>]` — build RPM via sfdk to `out\rpm`. `-Arch armv7` defaults the target
+  to `SailfishOS-5.1.0.11-i586` and the RPM name gets the `armv7hl` arch suffix.
+- `.\deploy.ps1 [-Arch armv7]` — dev deploy of `out\bin\<arch>` to `~/.local/lib/sailvless` + user unit, restart `sailvlessd`.
+- `.\deploy.ps1 -Rpm [-Arch armv7]` — install newest RPM via `pkcon install-local` (picks the matching `*.aarch64.rpm` / `*.armv7hl.rpm`).
 - `.\cores\build-cores.ps1 -Check` — list stable core releases newer than the pinned tags.
 - Updating cores: read the release notes → put the new tag into `cores\versions.lock` with an empty commit field →
-  `.\build.ps1 -Cores -Test` → validate dumped configs with the new cores (see above) → update `THIRD-PARTY.md`, bump the
+  `.\build.ps1 -Cores -Test` (repeat with `-Arch armv7` for the 32-bit cores) → validate dumped configs with the new cores (see above) → update `THIRD-PARTY.md`, bump the
   version, build and install the RPM, test proxy and TUN; look for `Warning`/`deprecated` in `sailvlessd ctl logs`.
   If `sfdk` hangs, the build engine is down: `sfdk engine start`.
 

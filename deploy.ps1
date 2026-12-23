@@ -6,6 +6,8 @@
 #>
 param(
     [string]$Device = 'defaultuser@192.168.2.15',
+    [ValidateSet('arm64', 'armv7')]
+    [string]$Arch = 'arm64',   # all не поддерживается: на устройство ставится одна архитектура
     [switch]$Rpm,
     # e.g. root@192.168.2.15 if key-based root SSH is set up; otherwise you are asked to run devel-su on the phone
     [string]$RootDevice = $env:SAILVLESS_ROOT_SSH
@@ -20,7 +22,9 @@ function Invoke-Remote([string]$cmd) {
 }
 
 if ($Rpm) {
-    $pkg = Get-ChildItem (Join-Path $root 'out\rpm') -Filter 'sailvless-*.aarch64.rpm' |
+    # rpm arch suffix: arm64 -> aarch64, armv7 -> armv7hl
+    $rpmArch = $(if ($Arch -eq 'armv7') { 'armv7hl' } else { 'aarch64' })
+    $pkg = Get-ChildItem (Join-Path $root 'out\rpm') -Filter "sailvless-*.$rpmArch.rpm" |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if (-not $pkg) { throw 'No RPM in out\rpm. Run .\build.ps1 -Rpm first.' }
     scp @sshOpts $pkg.FullName "${Device}:/tmp/$($pkg.Name)"
@@ -40,7 +44,7 @@ if ($Rpm) {
     return
 }
 
-$bin = Join-Path $root 'out\bin'
+$bin = Join-Path $root "out\bin\$Arch"
 $files = Get-ChildItem $bin -File -ErrorAction SilentlyContinue
 if (-not $files) { throw 'Nothing in out\bin. Run .\build.ps1 first.' }
 

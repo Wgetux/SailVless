@@ -11,8 +11,8 @@ out from the official repositories and verifies the module sums (`go mod verify`
 
 | Component | Version | License | Source |
 |---|---|---|---|
-| Xray-core | v26.11.9 | MPL-2.0 | https://github.com/XTLS/Xray-core |
-| sing-box | v1.14.9 | GPL-3.0-or-later (with the author's notice on the name) | https://github.com/SagerNet/sing-box |
+| Xray-core | v26.12.22 | MPL-2.0 | https://github.com/XTLS/Xray-core |
+| sing-box | v1.14.10 | GPL-3.0-or-later (with the author's notice on the name) | https://github.com/SagerNet/sing-box |
 
 ## Libraries linked into SailVless binaries
 

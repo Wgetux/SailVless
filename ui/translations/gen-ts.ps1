@@ -27,7 +27,11 @@ $langs = @(
     @{ Dict = 'zh_CN.json'; Ts = 'sailvless-zh_CN.ts'; Code = 'zh_CN'; PluralsOnly = $false }
 )
 foreach ($lang in $langs) {
-    $dict = Get-Content (Join-Path $here $lang.Dict) -Raw -Encoding utf8 | ConvertFrom-Json -AsHashtable
+    # -AsHashtable needs PowerShell 6+; on Windows PowerShell 5.1 build a hashtable from the PSCustomObject
+    $dict = Get-Content (Join-Path $here $lang.Dict) -Raw -Encoding utf8 | ConvertFrom-Json
+    $h = @{}
+    foreach ($p in $dict.PSObject.Properties) { $h[$p.Name] = $p.Value }
+    $dict = $h
     $missing = @()
     foreach ($ctx in $contexts.Keys) {
         foreach ($src in $contexts[$ctx].Keys) {

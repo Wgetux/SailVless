@@ -1,5 +1,5 @@
 # Proxy cores built from official sources at pinned tags.
 # Format: name|repo|tag|commit|go-build-tags
 # commit: expected commit of the tag; empty = recorded by build-cores.ps1 on first build, verified afterwards.
-xray|https://github.com/XTLS/Xray-core.git|v26.11.9|676eaf66f8f05d4d558ee7a74b4736623d3feeb9|
-sing-box|https://github.com/SagerNet/sing-box.git|v1.14.9|45705f2fd5aaece9b64ee55802b5ec04e658c6a0|with_quic,with_utls,with_gvisor,with_v2ray_api,with_clash_api
+xray|https://github.com/XTLS/Xray-core.git|v26.12.22|cb0b20ee851d7fd68a903756b0c6ae3cd6486349|
+sing-box|https://github.com/SagerNet/sing-box.git|v1.14.10|b6687472371b340a3eb800beeba34d899c5df659|with_quic,with_utls,with_gvisor,with_v2ray_api,with_clash_api
